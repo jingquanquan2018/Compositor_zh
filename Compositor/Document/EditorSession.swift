@@ -103,7 +103,25 @@ enum NavigationTool: String, CaseIterable {
     /// Tools that draw and edit selections, sharing modifiers, moving, and nudging.
     var isSelectionTool: Bool { self == .marquee || self == .lasso || self == .wand }
     var symbol: String { self == .type ? "textformat" : self == .eyedropper ? "eyedropper" : self == .marquee ? "rectangle.dashed" : self == .lasso ? "lasso" : self == .wand ? "wand.and.stars" : self == .brush ? "paintbrush.pointed" : self == .spotHealing ? "bandage" : self == .cloneStamp ? "seal" : self == .blur ? "drop" : self == .gradient ? "square.bottomhalf.filled" : self == .shape ? "square.on.circle" : self == .crop ? "crop" : self == .move ? "arrow.up.left.and.arrow.down.right" : self == .hand ? "hand.raised" : "magnifyingglass" }
-    var label: String { self == .type ? "Type (T)" : self == .eyedropper ? "Eyedropper (I)" : self == .marquee ? "Marquee (M)" : self == .lasso ? "Lasso (L)" : self == .wand ? "Magic (W) · Tab switches Wand and Object" : self == .brush ? "Brush (B) · Eraser (E)" : self == .spotHealing ? "Spot Healing Brush (J)" : self == .cloneStamp ? "Clone Stamp (S) · Option-click sets the source" : self == .blur ? "Smear (R)" : self == .gradient ? "Gradient (G)" : self == .shape ? "Shape (U) · Shift-U switches Rectangle/Ellipse" : self == .crop ? "Crop (C)" : self == .move ? "Move / Transform (V)" : self == .hand ? "Hand (H)" : "Zoom (Z)" }
+    var label: String {
+        switch self {
+        case .type: return NSLocalizedString("Type (T)", comment: "")
+        case .eyedropper: return NSLocalizedString("Eyedropper (I)", comment: "")
+        case .marquee: return NSLocalizedString("Marquee (M)", comment: "")
+        case .lasso: return NSLocalizedString("Lasso (L)", comment: "")
+        case .wand: return NSLocalizedString("Magic (W) · Tab switches Wand and Object", comment: "")
+        case .brush: return NSLocalizedString("Brush (B) · Eraser (E)", comment: "")
+        case .spotHealing: return NSLocalizedString("Spot Healing Brush (J)", comment: "")
+        case .cloneStamp: return NSLocalizedString("Clone Stamp (S) · Option-click sets the source", comment: "")
+        case .blur: return NSLocalizedString("Smear (R)", comment: "")
+        case .gradient: return NSLocalizedString("Gradient (G)", comment: "")
+        case .shape: return NSLocalizedString("Shape (U) · Shift-U switches Rectangle/Ellipse", comment: "")
+        case .crop: return NSLocalizedString("Crop (C)", comment: "")
+        case .move: return NSLocalizedString("Move / Transform (V)", comment: "")
+        case .hand: return NSLocalizedString("Hand (H)", comment: "")
+        case .zoom, .idle: return NSLocalizedString("Zoom (Z)", comment: "")
+        }
+    }
 }
 
 private struct GIFLayerTimelineState {
@@ -1052,9 +1070,11 @@ final class EditorSession {
             return layer
         }
     }
-    /// The menus' name for `toggleSelectedLayersVisibility`.
+    /// The menus' name for `toggleSelectedLayersVisibility`. The parts join into a whole phrase first, so the four
+    /// combinations ("Show Layer" …) are what gets looked up, not fragments.
     var visibilityTitle: String {
-        (activeLayer?.isVisible == false ? "Show " : "Hide ") + (selectedLayerIDs.count > 1 ? "Layers" : "Layer")
+        let phrase = (activeLayer?.isVisible == false ? "Show " : "Hide ") + (selectedLayerIDs.count > 1 ? "Layers" : "Layer")
+        return NSLocalizedString(phrase, comment: "")
     }
 
     /// Photoshop's eye swipe: pressing an eye shows or hides that layer, and dragging over other eyes gives them the

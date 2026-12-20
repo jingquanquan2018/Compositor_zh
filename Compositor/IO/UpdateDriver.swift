@@ -21,18 +21,18 @@ import Sparkle
         let downloaded = state.stage != .notDownloaded
         let alert = NSAlert()
         alert.icon = NSApp.applicationIconImage
-        alert.messageText = "A new version of \(name) is available!"
+        alert.messageText = String(format: NSLocalizedString("A new version of %@ is available!", comment: ""), name)
         alert.informativeText = downloaded
-            ? "\(name) \(appcastItem.displayVersionString) is ready to install — you have \(current)."
-            : "\(name) \(appcastItem.displayVersionString) is now available — you have \(current). Would you like to download it now?"
+            ? String(format: NSLocalizedString("%@ %@ is ready to install — you have %@.", comment: ""), name, appcastItem.displayVersionString, current)
+            : String(format: NSLocalizedString("%@ %@ is now available — you have %@. Would you like to download it now?", comment: ""), name, appcastItem.displayVersionString, current)
         // Always set, even with nothing listed, so the alert is the same width every time.
         alert.accessoryView = Self.list(Self.changes(in: appcastItem))
-        alert.addButton(withTitle: downloaded ? "Install and Relaunch" : "Install Update")
-        alert.addButton(withTitle: "Remind Me Later")
-        alert.addButton(withTitle: "Skip This Version")
+        alert.addButton(withTitle: NSLocalizedString(downloaded ? "Install and Relaunch" : "Install Update", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("Remind Me Later", comment: ""))
+        alert.addButton(withTitle: NSLocalizedString("Skip This Version", comment: ""))
         if let updater, updater.allowsAutomaticUpdates {
             alert.showsSuppressionButton = true
-            alert.suppressionButton?.title = "Automatically download and install updates in the future"
+            alert.suppressionButton?.title = NSLocalizedString("Automatically download and install updates in the future", comment: "")
             alert.suppressionButton?.state = updater.automaticallyDownloadsUpdates ? .on : .off
         }
         alert.layout()

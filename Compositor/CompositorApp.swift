@@ -8,7 +8,7 @@ struct CompositorApp: App {
     @AppStorage("navigator.visible") private var showsNavigator = false
     private var session: EditorSession { applicationDelegate.session }
     private func filterMenuItem(_ kind: FilterKind) -> some View {
-        Button("\(kind.rawValue)…") { session.beginFilter(kind) }
+        Button(NSLocalizedString(kind.rawValue, comment: "") + "…") { session.beginFilter(kind) }
             .disabled(!session.canBeginFilter(kind))
     }
     var body: some Scene {
@@ -72,12 +72,16 @@ struct CompositorApp: App {
                             .configuredKeyboardShortcut("z", modifiers: [.command, .shift]).disabled(!session.canRedoHueSaturationChange)
                     } else {
                         // A Save or Open panel's name field undoes its own typing (see `isEditingText`).
-                        Button(session.history.canUndo ? "Undo \(session.history.undoName)" : "Undo") {
+                        Button(session.history.canUndo
+                               ? String(format: NSLocalizedString("Undo %@", comment: ""), NSLocalizedString(session.history.undoName, comment: ""))
+                               : NSLocalizedString("Undo", comment: "")) {
                             if NSApp.keyWindow is NSSavePanel { NSApp.sendAction(NSSelectorFromString("undo:"), to: nil, from: nil) }
                             else { session.undo() }
                         }
                             .configuredKeyboardShortcut("z").disabled(!session.canUndo)
-                        Button(session.history.canRedo ? "Redo \(session.history.redoName)" : "Redo") {
+                        Button(session.history.canRedo
+                               ? String(format: NSLocalizedString("Redo %@", comment: ""), NSLocalizedString(session.history.redoName, comment: ""))
+                               : NSLocalizedString("Redo", comment: "")) {
                             if NSApp.keyWindow is NSSavePanel { NSApp.sendAction(NSSelectorFromString("redo:"), to: nil, from: nil) }
                             else { session.redo() }
                         }
@@ -348,10 +352,10 @@ struct CompositorApp: App {
                     Button("Hue/Saturation…") { session.beginHueSaturation() }
                         .configuredKeyboardShortcut("u").disabled(!session.canAdjustColors)
                     ForEach([FilterKind.blackWhite, .colorBalance, .exposure, .gradientMap, .grain], id: \.self) { kind in
-                        Button("\(kind.rawValue)…") { session.beginFilter(kind) }
+                        Button(NSLocalizedString(kind.rawValue, comment: "") + "…") { session.beginFilter(kind) }
                             .disabled(!session.canAdjustColors || session.hueSaturation != nil)
                     }
-                    Button(session.isMaskSelected ? "Invert Mask" : "Invert") { Task { await session.invertPixels() } }
+                    Button(session.isMaskSelected ? NSLocalizedString("Invert Mask", comment: "") : NSLocalizedString("Invert", comment: "")) { Task { await session.invertPixels() } }
                         .configuredKeyboardShortcut("i")
                         .disabled(!session.canInvert)
                     Divider()
@@ -376,7 +380,7 @@ struct CompositorApp: App {
                     }
                 }
                 CommandMenu("Filter") {
-                    Button(session.lastFilter.map { "Last Filter: " + $0.rawValue } ?? "Last Filter") {
+                    Button(session.lastFilter.map { String(format: NSLocalizedString("Last Filter: %@", comment: ""), NSLocalizedString($0.rawValue, comment: "")) } ?? NSLocalizedString("Last Filter", comment: "")) {
                         Task { await session.repeatLastFilter() }
                     }
                         // ⌃⌘F, as in Photoshop; ⌘F is the command palette.
@@ -390,12 +394,12 @@ struct CompositorApp: App {
                     Menu("New Adjustment Layer") {
                         // The Image menu's adjustments, then the Filter menu's filters.
                         ForEach(AdjustmentKind.imageAdjustments, id: \.self) { kind in
-                            Button(kind.rawValue + (kind.isEditable ? "…" : "")) { session.addAdjustment(kind) }
+                            Button(NSLocalizedString(kind.rawValue, comment: "") + (kind.isEditable ? "…" : "")) { session.addAdjustment(kind) }
                         }
                         if !filterLayers.isEmpty {
                             Divider()
                             ForEach(filterLayers, id: \.self) { kind in
-                                Button(kind.rawValue + "…") { session.addAdjustment(kind) }
+                                Button(NSLocalizedString(kind.rawValue, comment: "") + "…") { session.addAdjustment(kind) }
                             }
                         }
                     }.disabled(!session.canEditLayers || session.document == nil)
@@ -403,9 +407,9 @@ struct CompositorApp: App {
                         session.adjustmentEditingID = session.activeLayerID
                     }.disabled(!session.canEditLayers || session.activeLayer?.adjustment == nil)
                     Divider()
-                    Button(session.canTransformSelection ? "Transform Selection" : "Transform Layer") { session.transformCommand() }
+                    Button(session.canTransformSelection ? NSLocalizedString("Transform Selection", comment: "") : NSLocalizedString("Transform Layer", comment: "")) { session.transformCommand() }
                         .configuredKeyboardShortcut("t").disabled(!session.canTransform && !session.canTransformSelection)
-                    Button(session.selection == nil ? "Duplicate Layer" : "Layer via Copy") { session.layerViaCopy() }
+                    Button(session.selection == nil ? NSLocalizedString("Duplicate Layer", comment: "") : NSLocalizedString("Layer via Copy", comment: "")) { session.layerViaCopy() }
                         .configuredKeyboardShortcut("j").disabled(!session.canCopyPixels && !(session.selection == nil && session.canEditLayers && session.activeLayer != nil))
                     Divider()
                     Button(session.selectedClippingTitle) { session.toggleSelectedClipping() }
@@ -448,19 +452,19 @@ struct CompositorApp: App {
                             .disabled(!session.canTransform)
                         Menu("Align") {
                             ForEach(LayerAlignment.allCases, id: \.self) { alignment in
-                                Button(alignment.rawValue) { session.alignLayers(alignment) }
+                                Button(NSLocalizedString(alignment.rawValue, comment: "")) { session.alignLayers(alignment) }
                             }
                         }
                             .disabled(!session.canAlignLayers)
                         Menu("Distribute") {
                             ForEach(LayerDistribution.allCases, id: \.self) { distribution in
-                                Button(distribution.rawValue) { session.distributeLayers(distribution) }
+                                Button(NSLocalizedString(distribution.rawValue, comment: "")) { session.distributeLayers(distribution) }
                             }
                         }
                             .disabled(!session.canDistributeLayers)
                     }
                     Divider()
-                    Button(session.selectedEffect != nil ? "Delete " + session.selectedEffect!.kind.rawValue : session.isMaskSelected && session.activeLayer.flatMap({ session.selectedMask(for: $0) }) != nil ? "Delete Layer Mask" : session.selectedLayerIDs.count > 1 ? "Delete Layers" : "Delete Layer") {
+                    Button(session.selectedEffect != nil ? String(format: NSLocalizedString("Delete %@", comment: ""), NSLocalizedString(session.selectedEffect!.kind.rawValue, comment: "")) : session.isMaskSelected && session.activeLayer.flatMap({ session.selectedMask(for: $0) }) != nil ? NSLocalizedString("Delete Layer Mask", comment: "") : session.selectedLayerIDs.count > 1 ? NSLocalizedString("Delete Layers", comment: "") : NSLocalizedString("Delete Layer", comment: "")) {
                         session.deleteLayerOrMask()
                     }
                         .disabled(!session.canEditLayers || session.activeLayer == nil)
@@ -475,7 +479,7 @@ struct CompositorApp: App {
     private func loadCMYKProfile() {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [UTType(filenameExtension: "icc") ?? .data, UTType(filenameExtension: "icm") ?? .data]
-        panel.message = "Choose a CMYK ICC profile, such as the one your printer gave you"
+        panel.message = NSLocalizedString("Choose a CMYK ICC profile, such as the one your printer gave you", comment: "")
         guard panel.runModal() == .OK, let url = panel.url else { return }
         do { session.proofProfile = try CMYK.load(url) }
         catch { session.importError = error.localizedDescription }

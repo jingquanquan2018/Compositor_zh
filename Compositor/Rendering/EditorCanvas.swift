@@ -171,7 +171,7 @@ final class CanvasView: NSView {
     static let hiddenCursor = NSCursor(image: NSImage(size: NSSize(width: 1, height: 1)), hotSpot: .zero)
     static let movePixelsCursor: NSCursor = {
         let base = NSCursor.arrow
-        let symbol = NSImage(systemSymbolName: "scissors", accessibilityDescription: "Move pixels")!
+        let symbol = NSImage(systemSymbolName: "scissors", accessibilityDescription: NSLocalizedString("Move pixels", comment: ""))!
         let white = symbol.withSymbolConfiguration(.init(paletteColors: [.white]))!
         let black = symbol.withSymbolConfiguration(.init(paletteColors: [.black]))!
         let image = NSImage(size: NSSize(width: 36, height: 36), flipped: true) { _ in
@@ -782,7 +782,7 @@ final class CanvasView: NSView {
         clipsToBounds = true
         setAccessibilityElement(true)
         setAccessibilityRole(.image)
-        setAccessibilityLabel("Canvas")
+        setAccessibilityLabel(NSLocalizedString("Canvas", comment: ""))
         setAccessibilityIdentifier("editorCanvas")
     }
     required init?(coder: NSCoder) { fatalError("init(coder:) has not been implemented") }

@@ -73,6 +73,10 @@ final class CommandPaletteController {
     static let shared = CommandPaletteController()
     /// Left out of the palette: the palette itself and the system menus.
     static let skipped: Set<String> = ["Search Commands…", "Window", "Help", "Services"]
+    /// The same titles as the menu bar shows them: localized, since the menu bar is.
+    static var skippedTitles: Set<String> {
+        Set(skipped.flatMap { [$0, NSLocalizedString($0, comment: "")] })
+    }
 
     private(set) var panel: PalettePanel?
     private weak var window: NSWindow?
@@ -84,7 +88,7 @@ final class CommandPaletteController {
         if isOpen { close(); return }
         self.window = window
         let bar = menu ?? NSApp.mainMenu
-        let entries = (bar.map { CommandPaletteMenu.entries(in: $0, skipping: Self.skipped, for: session, filters: .shared) } ?? [])
+        let entries = (bar.map { CommandPaletteMenu.entries(in: $0, skipping: Self.skippedTitles, for: session, filters: .shared) } ?? [])
             + CommandPaletteEntry.layerCommands(for: session) + CommandPaletteEntry.tools(for: session)
         let model = CommandPaletteModel(entries: entries)
         let panel = self.panel ?? makePanel()

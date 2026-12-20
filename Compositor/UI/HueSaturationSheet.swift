@@ -34,7 +34,7 @@ struct HueSaturationSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 12) {
                 Picker("Range", selection: settings.range) {
-                    ForEach(ColorRange.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(ColorRange.allCases, id: \.self) { Text(NSLocalizedString($0.rawValue, comment: "")).tag($0) }
                 }
                 .pickerStyle(.menu).labelsHidden().frame(width: 160, alignment: .leading).disabled(current.colorize)
                 Spacer()
@@ -89,7 +89,7 @@ struct HueSaturationSheet: View {
                     .background(session.hueSampleMode == mode ? Color.accentColor.opacity(0.25) : .clear,
                                 in: RoundedRectangle(cornerRadius: 4))
                     .help(mode.help)
-                    .accessibilityLabel("\(mode.rawValue) color")
+                    .accessibilityLabel(String(format: NSLocalizedString("%@ color", comment: ""), NSLocalizedString(mode.rawValue, comment: "")))
                 }
                 Divider().frame(height: 16)
             }

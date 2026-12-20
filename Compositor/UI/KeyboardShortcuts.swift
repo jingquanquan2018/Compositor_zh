@@ -54,8 +54,9 @@ struct ShortcutChord: Codable, Equatable, Hashable {
         return flags
     }
     var label: String {
-        if isNone { return "None" }
-        let special = ["\u{7f}": "Delete", "\r": "Return", "\u{1b}": "Esc", "\t": "Tab", " ": "Space",
+        if isNone { return NSLocalizedString("None", comment: "") }
+        // Return, Esc and Tab keep their universal key names; the arrows are symbols.
+        let special = ["\u{7f}": NSLocalizedString("Delete", comment: ""), "\r": "Return", "\u{1b}": "Esc", "\t": "Tab", " ": NSLocalizedString("Space", comment: ""),
                        "\u{f702}": "←", "\u{f703}": "→", "\u{f701}": "↓", "\u{f700}": "↑"]
         return (modifiers & 4 != 0 ? "⌃" : "") + (modifiers & 2 != 0 ? "⌥" : "")
             + (modifiers & 8 != 0 ? "⇧" : "") + (modifiers & 1 != 0 ? "⌘" : "")
@@ -206,14 +207,14 @@ final class ShortcutSettings {
         for definition in ShortcutDefinition.all {
             let chord = values[definition.id] ?? definition.original
             if chord.isNone { continue }
-            guard chord.key.count == 1, (0...15).contains(chord.modifiers) else { return "Choose a single key with optional modifiers." }
+            guard chord.key.count == 1, (0...15).contains(chord.modifiers) else { return NSLocalizedString("Choose a single key with optional modifiers.", comment: "") }
             if definition.group == "Text Editing", chord.modifiers & 7 == 0 {
                 return "Text-editing shortcuts need Command, Option, or Control so they do not replace normal typing."
             }
             if [ShortcutChord("q", 1), ShortcutChord(",", 1), ShortcutChord("m", 3)].contains(chord) {
-                return "\(chord.label) is reserved by macOS."
+                return String(format: NSLocalizedString("%@ is reserved by macOS.", comment: ""), chord.label)
             }
-            if let other = assigned[chord] { return "\(chord.label) is assigned to both \(other) and \(definition.title)." }
+            if let other = assigned[chord] { return String(format: NSLocalizedString("%@ is assigned to both %@ and %@.", comment: ""), chord.label, other, NSLocalizedString(definition.title, comment: "")) }
             assigned[chord] = definition.title
         }
         return nil
@@ -275,7 +276,10 @@ struct KeyboardShortcutsSettings: View {
     @State private var recording: String?
     init(settings: ShortcutSettings) { self.settings = settings; _draft = State(initialValue: settings.overrides) }
     private func matches(in group: String) -> [ShortcutDefinition] {
-        ShortcutDefinition.all.filter { $0.group == group && (search.isEmpty || $0.title.localizedCaseInsensitiveContains(search)) }
+        // Searched in both languages: titles are shown localized, but kept in English inside the definitions.
+        ShortcutDefinition.all.filter { $0.group == group && (search.isEmpty
+            || $0.title.localizedCaseInsensitiveContains(search)
+            || NSLocalizedString($0.title, comment: "").localizedCaseInsensitiveContains(search)) }
     }
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -287,10 +291,10 @@ struct KeyboardShortcutsSettings: View {
                 LazyVStack(alignment: .leading, spacing: 6) {
                     // A search shows only the groups it finds something in.
                     ForEach(["Menus", "Canvas & Layers", "Text Editing"].filter { !matches(in: $0).isEmpty }, id: \.self) { group in
-                        Text(group).font(.headline).padding(.top, 8)
+                        Text(NSLocalizedString(group, comment: "")).font(.headline).padding(.top, 8)
                         ForEach(matches(in: group)) { definition in
                             HStack {
-                                Text(definition.title)
+                                Text(NSLocalizedString(definition.title, comment: ""))
                                 Spacer()
                                 ShortcutRecorder(chord: draft[definition.id] ?? definition.original,
                                     recording: recording == definition.id,
@@ -352,8 +356,8 @@ struct ShortcutRecorder: NSViewRepresentable {
     func updateNSView(_ button: RecorderButton, context: Context) {
         button.start = start; button.finish = finish
         button.recording = recording && context.environment.isEnabled
-        button.title = recording ? "Press keys…" : chord.label
-        button.setAccessibilityLabel(recording ? "Press a shortcut" : chord.label)
+        button.title = recording ? NSLocalizedString("Press keys…", comment: "") : chord.label
+        button.setAccessibilityLabel(recording ? NSLocalizedString("Press a shortcut", comment: "") : chord.label)
         if button.recording, button.window?.firstResponder !== button { button.window?.makeFirstResponder(button) }
     }
     final class RecorderButton: NSButton {

@@ -21,7 +21,7 @@ struct LevelsSheet: View {
             // The channel at the histogram's left edge, Reset across from it.
             HStack {
                 Picker("Channel", selection: Binding(get: { settings.channel }, set: { channel in update { $0.channel = channel } })) {
-                    ForEach(LevelsChannel.allCases, id: \.self) { Text($0.rawValue).tag($0) }
+                    ForEach(LevelsChannel.allCases, id: \.self) { Text(NSLocalizedString($0.rawValue, comment: "")).tag($0) }
                 }.fixedSize()
                 Spacer()
                 Button("Reset") { edit?.sampleMode = nil; update { $0 = LevelsSettings() } }
@@ -57,7 +57,7 @@ struct LevelsSheet: View {
                         edit?.sampleMode = edit?.sampleMode == mode ? nil : mode
                         session.brushRevision += 1
                     } label: {
-                        Label(mode.rawValue, systemImage: "eyedropper")
+                        Label(NSLocalizedString(mode.rawValue, comment: ""), systemImage: "eyedropper")
                     }.tint(edit?.sampleMode == mode ? .accentColor : .secondary)
                 }
             }
@@ -120,7 +120,7 @@ struct LevelsSheet: View {
             }
             let color: Color = switch settings.channel { case .rgb: light ? Color(white: 0.4) : .gray; case .red: .red; case .green: .green; case .blue: .blue }
             context.fill(path, with: .color(color))
-        }.accessibilityLabel("Original \(settings.channel.rawValue) histogram")
+        }.accessibilityLabel(String(format: NSLocalizedString("Original %@ histogram", comment: ""), NSLocalizedString(settings.channel.rawValue, comment: "")))
         .help("Linear histogram with automatic vertical scaling. Tall spikes may extend beyond the graph; all tones from 0 to 255 remain included.")
     }
     private func handles(output: Bool) -> some View {

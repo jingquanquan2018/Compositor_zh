@@ -145,7 +145,7 @@ struct ExportAsSheet: View {
                     HStack(spacing: 12) {
                         CompositorSegmentedPicker("Format", selection: $format,
                                                  options: [ExportFormat.jpeg, .png]) {
-                            Text($0.rawValue)
+                            Text(NSLocalizedString($0.rawValue, comment: ""))
                         }.fixedSize()
                         moreFormats
                     }
@@ -212,7 +212,7 @@ struct ExportAsSheet: View {
                 if format == .channelPack {
                     ForEach(Array(ChannelPack.Channel.allCases.enumerated()), id: \.offset) { index, channel in
                         GridRow {
-                            Text(channel.rawValue)
+                            Text(NSLocalizedString(channel.rawValue, comment: ""))
                             channelPicker(index, channel: channel)
                         }
                     }
@@ -424,7 +424,7 @@ struct ExportAsSheet: View {
         let chosen = others.contains(format)
         let menu = Menu {
             Picker("More formats", selection: $format) {
-                ForEach(others, id: \.self) { Text($0.rawValue).tag($0) }
+                ForEach(others, id: \.self) { Text(NSLocalizedString($0.rawValue, comment: "")).tag($0) }
             }
             .pickerStyle(.inline).labelsHidden()
         } label: {
@@ -438,7 +438,7 @@ struct ExportAsSheet: View {
     /// A channel's source: one of the document's layers or groups, top first, or solid black or white.
     private func channelPicker(_ index: Int, channel: ChannelPack.Channel) -> some View {
         let layers = snapshot?.manifest.layers ?? []
-        return Picker(channel.rawValue, selection: $channels[index]) {
+        return Picker(NSLocalizedString(channel.rawValue, comment: ""), selection: $channels[index]) {
             Text("Black").tag(ChannelPack.Source.black)
             Text("White").tag(ChannelPack.Source.white)
             Divider()
@@ -447,7 +447,7 @@ struct ExportAsSheet: View {
             }
         }
         .labelsHidden().frame(width: 260)
-        .help("What fills the \(channel.rawValue.lowercased()) channel: a layer or group read as grayscale, or solid black or white")
+        .help(String(format: NSLocalizedString("What fills the %@ channel: a layer or group read as grayscale, or solid black or white", comment: ""), NSLocalizedString(channel.rawValue, comment: "")))
     }
 
     private func sizeField(_ value: Int, set: @escaping (Int) -> Void) -> some View {

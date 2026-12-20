@@ -351,9 +351,10 @@ struct ContentView: View {
                     .frame(width: 62, alignment: .leading).accessibilityIdentifier("zoomStatus")
                 Text("\(document.width) × \(document.height) px").accessibilityIdentifier("canvasDimensions")
                 if let draft = session.shapeDraft, let size = session.dragOutSize {
-                    Text("\(draft.kind == .line ? "Line" : "Shape") \(size.text)").accessibilityIdentifier("shapeDimensions")
+                    Text(NSLocalizedString(draft.kind == .line ? "Line" : "Shape", comment: "") + " \(size.text)").accessibilityIdentifier("shapeDimensions")
                 } else if let size = session.selectionSize {
-                    Text("Selection \(size.width) × \(size.height) px" + (session.selectionFeather.map { " · Feather \($0) px" } ?? ""))
+                    Text(String(format: NSLocalizedString("Selection %@ × %@ px%@", comment: ""), "\(size.width)", "\(size.height)",
+                                 session.selectionFeather.map { String(format: NSLocalizedString(" · Feather %@ px", comment: ""), "\($0)") } ?? ""))
                         .accessibilityIdentifier("selectionDimensions")
                 }
                 Text("sRGB · Transparent")
@@ -366,12 +367,60 @@ struct ContentView: View {
                 ProgressView().controlSize(.mini)
                 Text("Importing images…")
             } else {
-                Text(session.tool == .marquee ? (session.marqueeKind == .ellipse ? "Drag an ellipse · Shift add · Option subtract · Shift again mid-drag circle · Drag inside to move · Delete clears · ⌘D deselect" : "Drag a rectangle · Shift add · Option subtract · Shift again mid-drag square · Drag inside to move · ⌘-drag moves pixels · Delete clears · ⌘D deselect") : session.tool == .wand ? (session.wandMode == .object ? "Click an object to select its outline · Tab for Wand · Shift add · Option subtract · Drag inside to move · ⌘-drag moves pixels · Delete clears · ⌘D deselect" : "Click to select similar colors · Tab for Object · Shift add · Option subtract · Drag inside to move · ⌘-drag moves pixels · Delete clears · ⌘D deselect") : session.tool == .lasso ? (session.lassoKind == .freehand ? "Drag to select · Drag inside to move · Shift add · Option subtract · Delete clears · ⌥⌫/⌘⌫ fill · ⌘D deselect" : "Click corners · Click start, double-click or Enter to close · Delete removes corner · Escape cancel") : session.tool == .brush ? (session.brushMode == .erase ? "Drag to erase" : "Drag to paint") + " · [ ] size · Shift-[ ] hardness · 1–0 opacity · Escape cancel · Space to pan" : session.tool == .blur ? (session.blurMode == .blur ? "Drag to soften" : session.blurMode == .smudge ? "Drag to smudge" : "Drag to push pixels") + " · [ ] size · Shift-[ ] hardness · 1–0 strength · Space to pan" : session.tool == .cloneStamp ? "Option-click to set the source · Drag to clone · [ ] size · Shift-[ ] hardness · 1–0 opacity · Space to pan" : session.tool == .spotHealing ? "Drag over blemishes to heal · [ ] size · Shift-[ ] hardness · Escape cancel · Space to pan" : session.tool == .type ? "Drag a text box · Click text to edit · Drag box handles to resize · ⌘Return finish · Escape cancel" : session.tool == .shape ? "Drag to draw a shape on a new layer · Shift \(session.shapeKind == .line ? "45°" : session.shapeKind == .rectangle ? "square" : "circle") · Option from center · Shift-U or Tab for the next shape · Escape cancel · Space to pan" : session.tool == .gradient ? "Drag to draw · Drag ends to adjust · Shift 45° · 1–0 opacity · Enter apply · Escape cancel" : session.tool == .crop ? (session.cropPerspective ? "Drag each corner onto the edge of something square · Drag inside to move · Enter apply · Escape cancel" : "Drag to crop · Enter apply · Escape cancel · Space to pan") : session.tool == .move ? "Drag to move · Handles to resize · Circle to rotate · 1–0 layer opacity · Space to pan" : session.tool == .hand ? "Drag to pan · Pinch to zoom" : session.tool == .idle ? "No tool selected · Press a tool's key to pick one · Space to pan" : "Click to zoom in · Option-click to zoom out · Drag right or left to zoom smoothly · Space to pan")
+                Text(statusHint(session))
             }
         }
         .font(.system(size: 11).monospacedDigit()).foregroundStyle(.secondary)
         .padding(.horizontal, 18).frame(height: 30)
         .accessibilityElement(children: .contain)
+    }
+
+    /// The status bar's hint for the current tool, as the status bar shows it.
+    private func statusHint(_ session: EditorSession) -> String {
+        switch session.tool {
+        case .marquee:
+            return session.marqueeKind == .ellipse
+                ? NSLocalizedString("Drag an ellipse · Shift add · Option subtract · Shift again mid-drag circle · Drag inside to move · Delete clears · ⌘D deselect", comment: "")
+                : NSLocalizedString("Drag a rectangle · Shift add · Option subtract · Shift again mid-drag square · Drag inside to move · ⌘-drag moves pixels · Delete clears · ⌘D deselect", comment: "")
+        case .wand:
+            return session.wandMode == .object
+                ? NSLocalizedString("Click an object to select its outline · Tab for Wand · Shift add · Option subtract · Drag inside to move · ⌘-drag moves pixels · Delete clears · ⌘D deselect", comment: "")
+                : NSLocalizedString("Click to select similar colors · Tab for Object · Shift add · Option subtract · Drag inside to move · ⌘-drag moves pixels · Delete clears · ⌘D deselect", comment: "")
+        case .lasso:
+            return session.lassoKind == .freehand
+                ? NSLocalizedString("Drag to select · Drag inside to move · Shift add · Option subtract · Delete clears · ⌥⌫/⌘⌫ fill · ⌘D deselect", comment: "")
+                : NSLocalizedString("Click corners · Click start, double-click or Enter to close · Delete removes corner · Escape cancel", comment: "")
+        case .brush:
+            return NSLocalizedString(session.brushMode == .erase ? "Drag to erase" : "Drag to paint", comment: "")
+                + NSLocalizedString(" · [ ] size · Shift-[ ] hardness · 1–0 opacity · Escape cancel · Space to pan", comment: "")
+        case .blur:
+            return NSLocalizedString(session.blurMode == .blur ? "Drag to soften" : session.blurMode == .smudge ? "Drag to smudge" : "Drag to push pixels", comment: "")
+                + NSLocalizedString(" · [ ] size · Shift-[ ] hardness · 1–0 strength · Space to pan", comment: "")
+        case .cloneStamp:
+            return NSLocalizedString("Option-click to set the source · Drag to clone · [ ] size · Shift-[ ] hardness · 1–0 opacity · Space to pan", comment: "")
+        case .spotHealing:
+            return NSLocalizedString("Drag over blemishes to heal · [ ] size · Shift-[ ] hardness · Escape cancel · Space to pan", comment: "")
+        case .type:
+            return NSLocalizedString("Drag a text box · Click text to edit · Drag box handles to resize · ⌘Return finish · Escape cancel", comment: "")
+        case .shape:
+            let kind = session.shapeKind == .line ? "45°" : session.shapeKind == .rectangle ? "square" : "circle"
+            return String(format: NSLocalizedString("Drag to draw a shape on a new layer · Shift %@ · Option from center · Shift-U or Tab for the next shape · Escape cancel · Space to pan", comment: ""),
+                          NSLocalizedString(kind, comment: ""))
+        case .gradient:
+            return NSLocalizedString("Drag to draw · Drag ends to adjust · Shift 45° · 1–0 opacity · Enter apply · Escape cancel", comment: "")
+        case .crop:
+            return session.cropPerspective
+                ? NSLocalizedString("Drag each corner onto the edge of something square · Drag inside to move · Enter apply · Escape cancel", comment: "")
+                : NSLocalizedString("Drag to crop · Enter apply · Escape cancel · Space to pan", comment: "")
+        case .move:
+            return NSLocalizedString("Drag to move · Handles to resize · Circle to rotate · 1–0 layer opacity · Space to pan", comment: "")
+        case .hand:
+            return NSLocalizedString("Drag to pan · Pinch to zoom", comment: "")
+        case .idle:
+            return NSLocalizedString("No tool selected · Press a tool's key to pick one · Space to pan", comment: "")
+        case .eyedropper, .zoom:
+            return NSLocalizedString("Click to zoom in · Option-click to zoom out · Drag right or left to zoom smoothly · Space to pan", comment: "")
+        }
     }
 }
 

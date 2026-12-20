@@ -87,7 +87,7 @@ final class FontListPanel: NSPanel, NSTableViewDataSource, NSTableViewDelegate, 
         search.frame = NSRect(x: 30, y: ((box.bounds.height - height) / 2).rounded(), width: box.bounds.width - 56, height: height)
         search.autoresizingMask = [.width, .minYMargin, .maxYMargin]
         box.addSubview(search)
-        clear.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: "Clear search")
+        clear.image = NSImage(systemSymbolName: "xmark.circle.fill", accessibilityDescription: NSLocalizedString("Clear search", comment: ""))
         clear.symbolConfiguration = NSImage.SymbolConfiguration(pointSize: 13, weight: .regular)
         clear.contentTintColor = .secondaryLabelColor
         clear.isBordered = false

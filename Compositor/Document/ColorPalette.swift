@@ -332,17 +332,17 @@ enum ColorPickerTarget: Equatable {
     case dialog(title: String)
     var title: String {
         switch self {
-        case .text: return "Color Picker (Text Color)"
-        case .shapeFill: return "Color Picker (Fill Color)"
-        case .shapeStroke: return "Color Picker (Stroke Color)"
-        case .effect(let kind): return "Color Picker (\(kind.rawValue) Color)"
-        case .palette(let background): return background ? "Color Picker (Background Color)" : "Color Picker (Foreground Color)"
-        case .gradientMap(let highlights): return highlights ? "Color Picker (Gradient Map Highlights)" : "Color Picker (Gradient Map Shadows)"
-        case .vignette: return "Color Picker (Vignette Color)"
-        case .rimLight(let index): return "Color Picker (Light \(index + 1))"
-        case .volumetricLight: return "Color Picker (Light Color)"
-        case .dither(let light): return light ? "Color Picker (Light Color)" : "Color Picker (Dark Color)"
-        case .dialog(let title): return "Color Picker (\(title))"
+        case .text: return NSLocalizedString("Color Picker (Text Color)", comment: "")
+        case .shapeFill: return NSLocalizedString("Color Picker (Fill Color)", comment: "")
+        case .shapeStroke: return NSLocalizedString("Color Picker (Stroke Color)", comment: "")
+        case .effect(let kind): return String(format: NSLocalizedString("Color Picker (%@ Color)", comment: ""), NSLocalizedString(kind.rawValue, comment: ""))
+        case .palette(let background): return NSLocalizedString(background ? "Color Picker (Background Color)" : "Color Picker (Foreground Color)", comment: "")
+        case .gradientMap(let highlights): return NSLocalizedString(highlights ? "Color Picker (Gradient Map Highlights)" : "Color Picker (Gradient Map Shadows)", comment: "")
+        case .vignette: return NSLocalizedString("Color Picker (Vignette Color)", comment: "")
+        case .rimLight(let index): return String(format: NSLocalizedString("Color Picker (Light %@)", comment: ""), index + 1)
+        case .volumetricLight: return NSLocalizedString("Color Picker (Light Color)", comment: "")
+        case .dither(let light): return NSLocalizedString(light ? "Color Picker (Light Color)" : "Color Picker (Dark Color)", comment: "")
+        case .dialog(let title): return String(format: NSLocalizedString("Color Picker (%@)", comment: ""), title)
         }
     }
 }

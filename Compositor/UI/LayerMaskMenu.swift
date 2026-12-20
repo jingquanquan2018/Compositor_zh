@@ -9,9 +9,9 @@ struct LayerMaskMenu: View {
         Button {
             session.addMask(revealing: NSApp.currentEvent?.modifierFlags.contains(.option) != true)
         } label: { FooterIcon(systemName: "rectangle.inset.filled") }
-        .help(session.selection == nil ? "Add layer mask (Option-click for a black mask)"
-              : "Add layer mask revealing the selection (Option-click to hide it)")
-        .accessibilityLabel("Add layer mask")
+        .help(NSLocalizedString(session.selection == nil ? "Add layer mask (Option-click for a black mask)"
+              : "Add layer mask revealing the selection (Option-click to hide it)", comment: ""))
+        .accessibilityLabel(NSLocalizedString("Add layer mask", comment: ""))
         .disabled(!session.layersLookEditable || session.selectedLayerIDs.count != 1 || session.activeLayer == nil
                   || session.activeLayer?.mask != nil)
     }
@@ -23,11 +23,11 @@ struct MaskAloneBadge: NSViewRepresentable {
     let session: EditorSession
     let layer: ImageLayer
     func makeNSView(context: Context) -> CanvasPillView {
-        CanvasPillView(symbol: "rectangle.inset.filled", closeLabel: "Stop viewing the mask",
-                       closeHelp: "Show the image again (or Option-click the mask thumbnail)") { [session] in session.viewsMaskAlone = false }
+        CanvasPillView(symbol: "rectangle.inset.filled", closeLabel: NSLocalizedString("Stop viewing the mask", comment: ""),
+                       closeHelp: NSLocalizedString("Show the image again (or Option-click the mask thumbnail)", comment: "")) { [session] in session.viewsMaskAlone = false }
     }
     func updateNSView(_ view: CanvasPillView, context: Context) {
-        view.title = "Layer Mask"
+        view.title = NSLocalizedString("Layer Mask", comment: "")
         view.detail = layer.name
     }
 }
@@ -39,13 +39,13 @@ struct ProofBadge: NSViewRepresentable {
     /// The gamut warning's pill rather than the proof's.
     var gamut = false
     func makeNSView(context: Context) -> CanvasPillView {
-        gamut ? CanvasPillView(symbol: "exclamationmark.triangle", closeLabel: "Hide the gamut warning",
-                               closeHelp: "Stop marking colors the profile can't print") { [session] in session.showsGamutWarning = false }
-              : CanvasPillView(symbol: "printer", closeLabel: "Stop proofing",
-                               closeHelp: "Show the document's own colors again") { [session] in session.proofsColors = false }
+        gamut ? CanvasPillView(symbol: "exclamationmark.triangle", closeLabel: NSLocalizedString("Hide the gamut warning", comment: ""),
+                               closeHelp: NSLocalizedString("Stop marking colors the profile can't print", comment: "")) { [session] in session.showsGamutWarning = false }
+              : CanvasPillView(symbol: "printer", closeLabel: NSLocalizedString("Stop proofing", comment: ""),
+                               closeHelp: NSLocalizedString("Show the document's own colors again", comment: "")) { [session] in session.proofsColors = false }
     }
     func updateNSView(_ view: CanvasPillView, context: Context) {
-        view.title = gamut ? "CMYK Gamut Warning" : "CMYK Proof"
+        view.title = NSLocalizedString(gamut ? "CMYK Gamut Warning" : "CMYK Proof", comment: "")
         view.detail = session.proofProfile?.name ?? ""
     }
 }

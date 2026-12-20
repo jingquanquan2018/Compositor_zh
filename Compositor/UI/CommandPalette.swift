@@ -113,7 +113,7 @@ enum CommandPaletteMenu {
         guard !hidden.isEmpty else { return result }
         if !skipping.contains("Filter") {
             for kind in FilterMenuSettings.layerFilters + FilterMenuSettings.otherFilters where hidden.contains(kind) {
-                let title = "Filter › \(kind.rawValue)…"
+                let title = "\(NSLocalizedString("Filter", comment: "")) › \(NSLocalizedString(kind.rawValue, comment: ""))…"
                 guard seen[title] == nil, !skipping.contains(kind.rawValue + "…") else { continue }
                 result.append(CommandPaletteEntry(id: title, shortcut: nil, isEnabled: session.canBeginFilter(kind)) {
                     [weak session] in session?.beginFilter(kind)
@@ -123,7 +123,7 @@ enum CommandPaletteMenu {
         if !skipping.contains("Layer"), !skipping.contains("New Adjustment Layer") {
             for kind in AdjustmentKind.filters {
                 guard let filter = kind.filterKind, hidden.contains(filter) else { continue }
-                let title = "Layer › New Adjustment Layer › \(kind.rawValue)…"
+                let title = "\(NSLocalizedString("Layer", comment: "")) › \(NSLocalizedString("New Adjustment Layer", comment: "")) › \(NSLocalizedString(kind.rawValue, comment: ""))…"
                 guard seen[title] == nil, !skipping.contains(kind.rawValue + "…") else { continue }
                 result.append(CommandPaletteEntry(id: title, shortcut: nil, isEnabled: session.canEditLayers) {
                     [weak session] in session?.addAdjustment(kind)
@@ -201,9 +201,11 @@ extension CommandPaletteEntry {
         let selected = session.selection != nil
         return [
             CommandPaletteEntry(id: selected ? "Layer › Add Layer Mask from Selection" : "Layer › Add Layer Mask",
+                                title: NSLocalizedString(selected ? "Layer › Add Layer Mask from Selection" : "Layer › Add Layer Mask", comment: ""),
                                 shortcut: nil, isEnabled: canAdd,
                                 perform: { [weak session] in session?.addMask(revealing: true) }),
             CommandPaletteEntry(id: selected ? "Layer › Add Layer Mask Hiding Selection" : "Layer › Add Layer Mask (Hide All)",
+                                title: NSLocalizedString(selected ? "Layer › Add Layer Mask Hiding Selection" : "Layer › Add Layer Mask (Hide All)", comment: ""),
                                 shortcut: nil, isEnabled: canAdd,
                                 perform: { [weak session] in session?.addMask(revealing: false) }),
         ]
@@ -240,7 +242,7 @@ extension CommandPaletteEntry {
             ("Zoom", "Z", .zoom, nil),
         ]
         return tools.map { name, key, tool, setup in
-            CommandPaletteEntry(id: "Tool › \(name)", shortcut: key, isEnabled: session.document != nil,
+            CommandPaletteEntry(id: "Tool › \(name)", title: "\(NSLocalizedString("Tool", comment: "")) › \(NSLocalizedString(name == "Type" ? "Type Tool" : name, comment: ""))", shortcut: key, isEnabled: session.document != nil,
                                 perform: { [weak session] in
                                     guard let session else { return }
                                     session.selectTool(tool)

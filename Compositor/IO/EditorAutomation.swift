@@ -129,10 +129,10 @@ final class EditorAutomation {
                 throw Failure("Close the current dialog and try the MCP request again.")
             }
             let alert = NSAlert()
-            alert.messageText = "Allow MCP control?"
-            alert.informativeText = "Local MCP clients can view and edit open projects, import media, and save or export your work. You can change this in Settings → General."
-            alert.addButton(withTitle: "Don’t Allow").keyEquivalent = "\u{1b}"
-            alert.addButton(withTitle: "Allow").keyEquivalent = ""
+            alert.messageText = NSLocalizedString("Allow MCP control?", comment: "")
+            alert.informativeText = NSLocalizedString("Local MCP clients can view and edit open projects, import media, and save or export your work. You can change this in Settings → General.", comment: "")
+            alert.addButton(withTitle: NSLocalizedString("Don’t Allow", comment: "")).keyEquivalent = "\u{1b}"
+            alert.addButton(withTitle: NSLocalizedString("Allow", comment: "")).keyEquivalent = ""
             NSApp.activate()
             let answer: NSApplication.ModalResponse
             if let window, window.isVisible {

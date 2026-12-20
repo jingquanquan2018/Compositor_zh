@@ -70,8 +70,8 @@ struct TypeControls: View {
                                     .contentShape(RoundedRectangle(cornerRadius: 4))
                             }
                             .buttonStyle(.plain)
-                            .help("Align " + alignment.rawValue.lowercased())
-                            .accessibilityLabel("Align " + alignment.rawValue.lowercased())
+                            .help(NSLocalizedString("Align " + alignment.rawValue.lowercased(), comment: ""))
+                            .accessibilityLabel(NSLocalizedString("Align " + alignment.rawValue.lowercased(), comment: ""))
                             .accessibilityAddTraits(selected ? .isSelected : [])
                         }
                     }
@@ -168,7 +168,7 @@ private struct TypeFontPicker: NSViewRepresentable {
         button.cell?.lineBreakMode = .byTruncatingTail
         button.cell?.usesSingleLineMode = true
         button.cell?.alignment = .left
-        button.setAccessibilityLabel("Font")
+        button.setAccessibilityLabel(NSLocalizedString("Font", comment: ""))
         button.open = { [weak coordinator = context.coordinator] in coordinator?.open() }
         Coordinator.prepareStyledNames()
         context.coordinator.button = button

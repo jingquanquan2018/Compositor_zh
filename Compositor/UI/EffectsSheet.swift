@@ -167,8 +167,8 @@ struct EffectsSheet: View {
             ColorSwatch(color: Color(red: Double(color?.red ?? 0), green: Double(color?.green ?? 0), blue: Double(color?.blue ?? 0)))
         }
         .buttonStyle(.plain)
-        .help(kind.rawValue + " color")
-        .accessibilityLabel(kind.rawValue + " color")
+        .help(String(format: NSLocalizedString("%@ color", comment: ""), NSLocalizedString(kind.rawValue, comment: "")))
+        .accessibilityLabel(String(format: NSLocalizedString("%@ color", comment: ""), NSLocalizedString(kind.rawValue, comment: "")))
     }
 
     private func slider(_ title: String, value: Binding<CGFloat>, range: ClosedRange<CGFloat>,
